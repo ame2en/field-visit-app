@@ -18,6 +18,14 @@ export default function LogVisitScreen() {
   const nameError = submitted && !shopName.trim() ? 'Enter a shop name.' : undefined;
   const outcomeError = submitted && !outcome ? 'Choose an outcome.' : undefined;
 
+  function goToVisits() {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/');
+    }
+  }
+
   function saveVisit() {
     setSubmitted(true);
     if (!shopName.trim() || !outcome) return;
@@ -26,12 +34,24 @@ export default function LogVisitScreen() {
     setOutcome(null);
     setNote('');
     setSubmitted(false);
-    router.navigate('/');
+    goToVisits();
   }
 
   return (
     <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <View style={styles.topbar}>
+          <Pressable
+            style={styles.backButton}
+            onPress={goToVisits}
+            accessibilityRole="button"
+            accessibilityLabel="Back to today's visits"
+          >
+            <Text style={styles.backIcon}>‹</Text>
+          </Pressable>
+          <Text style={styles.topbarTitle}>New visit</Text>
+          <View style={styles.spacer} />
+        </View>
         <View style={styles.intro}>
           <Text style={styles.title}>Log a visit</Text>
           <Text style={styles.subtitle}>Add a few details while they’re fresh.</Text>
@@ -92,6 +112,11 @@ export default function LogVisitScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#FFFFFF' },
   content: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 8, paddingBottom: 18 },
+  topbar: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  backButton: { width: 42, height: 42, justifyContent: 'center' },
+  backIcon: { fontSize: 36, lineHeight: 40, color: '#344154', marginTop: -4 },
+  topbarTitle: { color: '#344154', fontSize: 15, fontWeight: '600' },
+  spacer: { width: 42 },
   intro: { marginTop: 22, marginBottom: 28 },
   title: { color: '#17212B', fontSize: 29, fontWeight: '700', letterSpacing: -0.5 },
   subtitle: { color: '#667386', fontSize: 15, marginTop: 7 },
