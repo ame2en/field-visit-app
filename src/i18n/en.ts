@@ -34,6 +34,13 @@ export const en = {
     loadError: 'Could not open your saved visits. Please try again.',
     retry: 'Try again',
   },
+  sync: {
+    now: 'Sync now',
+    syncing: 'Syncing…',
+    offline: 'Offline. Visits will sync when connected.',
+    online: 'Connected',
+    error: 'Sync failed. Retrying automatically.',
+  },
   syncStatus: {
     pending: 'Pending',
     syncing: 'Syncing',

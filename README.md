@@ -24,15 +24,38 @@ Open the project in Expo Go on an Android device by scanning the QR code. The ph
 npm run typecheck
 ```
 
-The visits screen and form save and load visits through Expo SQLite. The sync worker and local stub are still planned. Offline testing will require loading the app first, or an installed build with its JavaScript bundled on the device.
+The visits screen and form save and load visits through Expo SQLite. A local sync worker records receipt in a second SQLite table. Offline testing will require loading the app first, or an installed build with its JavaScript bundled on the device.
 
 ## Local storage
 
-- `src/database/database.ts` opens the database and creates the version 1 schema.
+- `src/database/database.ts` opens the database and migrates older schemas to version 4. Existing visits are preserved.
 - `src/database/visits.ts` reads and inserts visits using parameterized SQL.
 - `src/contexts/visits-context.tsx` loads saved visits and updates the screen after a successful save.
 
-To check persistence on Android, log a visit, close and reopen the app, and confirm that the visit appears under today's visits. Saving currently leaves each visit pending until sync is implemented.
+To check persistence on Android, log a visit, close and reopen the app, and confirm that the visit appears under today's visits.
+
+### Sync and offline recovery
+
+- `src/sync/local-visit-stub.ts` stores received visits by ID in `received_visits`. Repeated submissions of the same ID leave one receipt.
+- `src/sync/sync-visits.ts` updates each visit from Pending or Failed through Syncing to Synced. A failed attempt remains saved for retry.
+- `src/hooks/use-visit-sync.ts` starts sync when the app is active and connected, after saving, and when **Sync now** is pressed. Failed attempts retry after 2 seconds, then 4 seconds, up to 60 seconds.
+- Interrupted Syncing visits return to Pending when the database opens.
+
+To try offline recovery, load the app on Android, turn on airplane mode, and save a visit. It should remain Pending. Turn connectivity back on and confirm it becomes Synced. Expo Go may need the development server to load the app again after closing it.
+
+The receipt is stored on the device for this assignment. A Synced badge confirms the local stub accepted the visit.
+
+### Try the database retry screen
+
+Start the development server with the failure switch enabled.
+
+```sh
+EXPO_PUBLIC_SIMULATE_DATABASE_LOAD_ERROR=1 npm start -- --clear
+```
+
+Open the app in Expo Go. The first database opening attempt throws a simulated error in development. Tap **Try again** to load your saved visits. The failure occurs once per JavaScript session.
+
+Stop the server and run `npm start` to disable the simulation. The switch only applies in development builds.
 
 ## Agreed design
 
@@ -40,12 +63,12 @@ To check persistence on Android, log a visit, close and reopen the app, and conf
 - Android first, with iOS testing planned later.
 - Two screens for today's visits and logging a visit.
 - Outcomes are Interested, Not interested and Follow-up. Shop name and outcome are required.
-- SQLite stores visits. The planned local stub will store received records separately and use visit IDs to prevent duplicate processing.
-- Planned sync triggers include startup, saving, connectivity returning and the Sync now button. Failed attempts will retry with increasing delays while the app is open.
-- Visit badges will show Pending, Syncing, Synced or Failed. A single sync worker will prevent overlapping attempts.
+- SQLite stores visits and the local stub's received records separately. Visit IDs prevent duplicate receipts.
+- Sync runs on startup, after saving, when connectivity returns and when the user taps Sync now. Failed attempts retry with increasing delays while the app is active.
+- Visit badges show Pending, Syncing, Synced or Failed. A single sync worker prevents overlapping attempts.
 - Use a clean white interface with readable text and outlined input fields.
 
-The planned local stub will simulate receipt on the device.
+The local stub simulates receipt on the device.
 
 ## Execution and review
 

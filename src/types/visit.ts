@@ -1,6 +1,7 @@
 export const visitOutcomes = ['Interested', 'Not interested', 'Follow-up'] as const;
 
 export type VisitOutcome = (typeof visitOutcomes)[number];
+export type SyncStatus = 'pending' | 'syncing' | 'synced' | 'failed';
 
 export type Visit = {
   id: string;
@@ -8,5 +9,5 @@ export type Visit = {
   outcome: VisitOutcome;
   note: string;
   createdAt: string;
-  syncStatus: 'pending' | 'syncing' | 'synced' | 'failed';
+  syncStatus: SyncStatus;
 };

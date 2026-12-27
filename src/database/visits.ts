@@ -1,4 +1,4 @@
-import { Visit, VisitOutcome } from '@/types/visit';
+import { SyncStatus, Visit, VisitOutcome } from '@/types/visit';
 import { getDatabase } from './database';
 
 export type NewVisit = {
@@ -7,14 +7,27 @@ export type NewVisit = {
   note: string;
 };
 
+const SELECT_VISITS = `
+  SELECT id, shop_name AS shopName, outcome, note,
+    created_at AS createdAt, sync_status AS syncStatus
+  FROM visits
+`;
+
 export async function getVisits(): Promise<Visit[]> {
   const db = await getDatabase();
-  return db.getAllAsync<Visit>(`
-    SELECT id, shop_name AS shopName, outcome, note,
-      created_at AS createdAt, sync_status AS syncStatus
-    FROM visits
-    ORDER BY created_at DESC, id DESC
-  `);
+  return db.getAllAsync<Visit>(SELECT_VISITS + ' ORDER BY created_at DESC, id DESC');
+}
+
+export async function getVisitsToSync(): Promise<Visit[]> {
+  const db = await getDatabase();
+  return db.getAllAsync<Visit>(
+    SELECT_VISITS + " WHERE sync_status IN ('pending', 'failed', 'syncing') ORDER BY created_at ASC, id ASC",
+  );
+}
+
+export async function updateVisitSyncStatus(id: string, status: SyncStatus): Promise<void> {
+  const db = await getDatabase();
+  await db.runAsync('UPDATE visits SET sync_status = ? WHERE id = ?', status, id);
 }
 
 export async function createVisit(input: NewVisit): Promise<Visit> {

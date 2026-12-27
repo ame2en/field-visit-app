@@ -18,7 +18,7 @@ export default function VisitsScreen() {
 }
 
 function VisitsScreenContent() {
-  const { visits } = useVisits();
+  const { visits, online, syncing, syncError, syncNow } = useVisits();
   const todayKey = localDayKey(new Date());
   const todayVisits = visits.filter((visit) => localDayKey(new Date(visit.createdAt)) === todayKey);
 
@@ -39,6 +39,21 @@ function VisitsScreenContent() {
           </Link>
         </View>
 
+        <View style={styles.syncBar}>
+          <Text style={styles.syncMessage}>
+            {!online ? strings.sync.offline : syncError ? strings.sync.error : strings.sync.online}
+          </Text>
+          <Pressable
+            style={[styles.syncButton, (!online || syncing) && styles.syncButtonDisabled]}
+            onPress={syncNow}
+            disabled={!online || syncing}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !online || syncing, busy: syncing }}
+          >
+            <Text style={styles.syncButtonText}>{syncing ? strings.sync.syncing : strings.sync.now}</Text>
+          </Pressable>
+        </View>
+
         {todayVisits.length === 0 ? (
           <View style={styles.emptyState}>
             <View style={styles.emptyMark}><Text style={styles.emptyPlus}>+</Text></View>
@@ -56,7 +71,9 @@ function VisitsScreenContent() {
               <View key={visit.id} style={styles.visit}>
                 <View style={styles.visitTop}>
                   <Text style={styles.shopName}>{visit.shopName}</Text>
-                  <Text style={styles.pending}>{strings.syncStatus.pending}</Text>
+                  <Text style={[styles.badge, badgeStyles[visit.syncStatus]]}>
+                    {strings.syncStatus[visit.syncStatus]}
+                  </Text>
                 </View>
                 <Text style={styles.outcome}>{visit.outcome} · {new Date(visit.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</Text>
                 {visit.note ? <Text style={styles.note} numberOfLines={2}>{visit.note}</Text> : null}
@@ -90,7 +107,19 @@ const styles = StyleSheet.create({
   visit: { padding: 16, borderWidth: 1, borderColor: '#E0E5EB', borderRadius: 10, gap: 7 },
   visitTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
   shopName: { color: '#17212B', fontSize: 17, fontWeight: '600', flexShrink: 1 },
-  pending: { color: '#805B00', backgroundColor: '#FFF5D8', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 12, fontSize: 12, fontWeight: '600' },
+  syncBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 22 },
+  syncMessage: { flex: 1, color: '#546174', fontSize: 14 },
+  syncButton: { minHeight: 42, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 8, borderWidth: 1, borderColor: '#2673C9' },
+  syncButtonDisabled: { opacity: 0.55 },
+  syncButtonText: { color: '#2673C9', fontSize: 14, fontWeight: '600' },
+  badge: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 12, fontSize: 12, fontWeight: '600' },
   outcome: { color: '#546174', fontSize: 14 },
   note: { color: '#667386', fontSize: 14, lineHeight: 20, marginTop: 2 },
+});
+
+const badgeStyles = StyleSheet.create({
+  pending: { color: '#805B00', backgroundColor: '#FFF5D8' },
+  syncing: { color: '#15599E', backgroundColor: '#EEF5FC' },
+  synced: { color: '#17633D', backgroundColor: '#E6F6EC' },
+  failed: { color: '#B42318', backgroundColor: '#FDECEC' },
 });

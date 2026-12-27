@@ -8,7 +8,8 @@ import {
   useState,
 } from 'react';
 import { createVisit, getVisits, NewVisit } from '@/database/visits';
-import { Visit } from '@/types/visit';
+import { useVisitSync } from '@/hooks/use-visit-sync';
+import { SyncStatus, Visit } from '@/types/visit';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
@@ -17,6 +18,10 @@ type VisitsContextValue = {
   loadState: LoadState;
   retryLoading: () => void;
   addVisit: (input: NewVisit) => Promise<void>;
+  online: boolean;
+  syncing: boolean;
+  syncError: boolean;
+  syncNow: () => void;
 };
 
 const VisitsContext = createContext<VisitsContextValue | null>(null);
@@ -50,14 +55,23 @@ export function VisitsProvider({ children }: PropsWithChildren) {
     setLoadAttempt((attempt) => attempt + 1);
   }, []);
 
+  const updateStatus = useCallback((id: string, syncStatus: SyncStatus) => {
+    setVisits((current) => current.map((visit) => (
+      visit.id === id ? { ...visit, syncStatus } : visit
+    )));
+  }, []);
+
+  const { online, syncing, syncError, syncNow } = useVisitSync(loadState === 'ready', updateStatus);
+
   const addVisit = useCallback(async (input: NewVisit) => {
     const visit = await createVisit(input);
     setVisits((current) => [visit, ...current]);
-  }, []);
+    syncNow();
+  }, [syncNow]);
 
   const value = useMemo(
-    () => ({ visits, loadState, retryLoading, addVisit }),
-    [visits, loadState, retryLoading, addVisit],
+    () => ({ visits, loadState, retryLoading, addVisit, online, syncing, syncError, syncNow }),
+    [visits, loadState, retryLoading, addVisit, online, syncing, syncError, syncNow],
   );
 
   return <VisitsContext.Provider value={value}>{children}</VisitsContext.Provider>;
