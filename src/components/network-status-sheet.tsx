@@ -54,8 +54,8 @@ export function NetworkStatusSheet({
 }
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(20, 32, 46, 0.4)' },
-  sheet: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 18, borderTopRightRadius: 18, paddingHorizontal: 24, paddingTop: 12, paddingBottom: 12, gap: 14 },
+  overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'transparent' },
+  sheet: { backgroundColor: '#ffffff', borderTopLeftRadius: 18, borderTopRightRadius: 18, paddingHorizontal: 24, paddingTop: 12, paddingBottom: 12, gap: 14 },
   handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: '#C6CFDA', alignSelf: 'center', marginBottom: 4 },
   title: { color: '#17212B', fontSize: 22, fontWeight: '700' },
   status: { flexDirection: 'row', alignItems: 'center', gap: 10 },

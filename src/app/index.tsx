@@ -140,7 +140,7 @@ function VisitsScreenContent() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#FFFFFF' },
+  screen: { flex: 1, backgroundColor: '#ebebeb' },
   content: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 96 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 24 },
   heading: { flex: 1 },
