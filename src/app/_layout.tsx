@@ -2,10 +2,12 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { VisitsProvider } from '@/contexts/visits-context';
 
+export const unstable_settings = { anchor: 'index' };
+
 export default function RootLayout() {
   return (
     <VisitsProvider>
-      <Stack initialRouteName="index" screenOptions={{ headerShown: false }}>
+      <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="log-visit" />
       </Stack>

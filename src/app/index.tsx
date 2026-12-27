@@ -77,25 +77,23 @@ function VisitsScreenContent() {
 
   return (
     <SafeAreaView style={styles.screen}>
+      <View style={styles.header}>
+        <View style={styles.heading}>
+          <Text style={styles.eyebrow}>{strings.visits.appName}</Text>
+          <Text style={styles.title}>{strings.visits.title}</Text>
+          <Text style={styles.subtitle}>{strings.visits.count(todayVisits.length)}</Text>
+        </View>
+        <Link href="/log-visit" asChild>
+          <Pressable style={styles.addButton} accessibilityRole="button">
+            <Text style={styles.plus}>+</Text>
+            <Text style={styles.addText}>{strings.visits.logVisit}</Text>
+          </Pressable>
+        </Link>
+      </View>
       <FlashList
         data={todayVisits}
         keyExtractor={(visit) => visit.id}
         contentContainerStyle={styles.content}
-        ListHeaderComponent={
-          <View style={styles.header}>
-            <View style={styles.heading}>
-              <Text style={styles.eyebrow}>{strings.visits.appName}</Text>
-              <Text style={styles.title}>{strings.visits.title}</Text>
-              <Text style={styles.subtitle}>{strings.visits.count(todayVisits.length)}</Text>
-            </View>
-            <Link href="/log-visit" asChild>
-              <Pressable style={styles.addButton} accessibilityRole="button">
-                <Text style={styles.plus}>+</Text>
-                <Text style={styles.addText}>{strings.visits.logVisit}</Text>
-              </Pressable>
-            </Link>
-          </View>
-        }
         ListEmptyComponent={
           <View style={styles.emptyState}>
             <View style={styles.emptyMark}><Text style={styles.emptyPlus}>+</Text></View>
@@ -141,8 +139,8 @@ function VisitsScreenContent() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#ebebeb' },
-  content: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 96 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 24 },
+  content: { paddingHorizontal: 24, paddingBottom: 96 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingHorizontal: 24, paddingTop: 20, marginBottom: 24 },
   heading: { flex: 1 },
   eyebrow: { color: '#2673C9', fontSize: 12, fontWeight: '700', letterSpacing: 1.1, marginBottom: 8 },
   title: { color: '#17212B', fontSize: 29, fontWeight: '700', letterSpacing: -0.5 },
