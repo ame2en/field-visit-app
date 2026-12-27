@@ -19,6 +19,7 @@ type VisitsContextValue = {
   retryLoading: () => void;
   addVisit: (input: NewVisit) => Promise<void>;
   online: boolean;
+  networkKnown: boolean;
   syncing: boolean;
   syncError: boolean;
   syncNow: () => void;
@@ -61,7 +62,7 @@ export function VisitsProvider({ children }: PropsWithChildren) {
     )));
   }, []);
 
-  const { online, syncing, syncError, syncNow } = useVisitSync(loadState === 'ready', updateStatus);
+  const { online, networkKnown, syncing, syncError, syncNow } = useVisitSync(loadState === 'ready', updateStatus);
 
   const addVisit = useCallback(async (input: NewVisit) => {
     const visit = await createVisit(input);
@@ -70,8 +71,8 @@ export function VisitsProvider({ children }: PropsWithChildren) {
   }, [syncNow]);
 
   const value = useMemo(
-    () => ({ visits, loadState, retryLoading, addVisit, online, syncing, syncError, syncNow }),
-    [visits, loadState, retryLoading, addVisit, online, syncing, syncError, syncNow],
+    () => ({ visits, loadState, retryLoading, addVisit, online, networkKnown, syncing, syncError, syncNow }),
+    [visits, loadState, retryLoading, addVisit, online, networkKnown, syncing, syncError, syncNow],
   );
 
   return <VisitsContext.Provider value={value}>{children}</VisitsContext.Provider>;

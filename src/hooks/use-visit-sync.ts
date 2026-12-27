@@ -8,6 +8,7 @@ const MAX_RETRY_DELAY = 60_000;
 
 export function useVisitSync(enabled: boolean, onStatusChange: StatusChange) {
   const [online, setOnline] = useState(false);
+  const [networkKnown, setNetworkKnown] = useState(false);
   const [foreground, setForeground] = useState(AppState.currentState !== 'background' && AppState.currentState !== 'inactive');
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState(false);
@@ -61,7 +62,10 @@ export function useVisitSync(enabled: boolean, onStatusChange: StatusChange) {
     let active = true;
     let networkEventReceived = false;
     const updateNetwork = (state: Network.NetworkState) => {
-      if (active) setOnline(state.isConnected === true && state.isInternetReachable !== false);
+      if (active) {
+        setOnline(state.isConnected === true && state.isInternetReachable !== false);
+        setNetworkKnown(true);
+      }
     };
     const networkSubscription = Network.addNetworkStateListener((state) => {
       networkEventReceived = true;
@@ -70,7 +74,10 @@ export function useVisitSync(enabled: boolean, onStatusChange: StatusChange) {
     void Network.getNetworkStateAsync().then((state) => {
       if (!networkEventReceived) updateNetwork(state);
     }).catch(() => {
-      if (active && !networkEventReceived) setOnline(false);
+      if (active && !networkEventReceived) {
+        setOnline(false);
+        setNetworkKnown(true);
+      }
     });
     const appSubscription = AppState.addEventListener('change', (state) => {
       if (active) setForeground(state === 'active');
@@ -96,5 +103,5 @@ export function useVisitSync(enabled: boolean, onStatusChange: StatusChange) {
   }, [enabled, online, foreground, runSync]);
 
   const syncNow = useCallback(() => { void runSync(); }, [runSync]);
-  return { online, syncing, syncError, syncNow };
+  return { online, networkKnown, syncing, syncError, syncNow };
 }

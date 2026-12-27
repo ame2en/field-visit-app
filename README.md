@@ -45,6 +45,8 @@ To try offline recovery, load the app on Android, turn on airplane mode, and sav
 
 The receipt is stored on the device for this assignment. A Synced badge confirms the local stub accepted the visit.
 
+The Visits screen uses FlashList with fixed height cards. Tap a card to see the full visit details. The floating network button opens the network and sync sheet. The sheet also opens when connectivity is lost, sync fails, or a visit remains pending for several seconds.
+
 ### Try the database retry screen
 
 Start the development server with the failure switch enabled.
