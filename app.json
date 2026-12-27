@@ -6,6 +6,9 @@
     "scheme": "fieldvisitlog",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "plugins": ["expo-router"]
+    "plugins": [
+      "expo-router",
+      "expo-sqlite"
+    ]
   }
 }

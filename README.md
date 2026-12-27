@@ -24,7 +24,15 @@ Open the project in Expo Go on an Android device by scanning the QR code. The ph
 npm run typecheck
 ```
 
-The visits screen and visit form are implemented. Visits currently live in app memory only, so they are lost when the app restarts. SQLite persistence and real sync behavior are still to be built. Offline testing will require loading the app first, or an installed build with its JavaScript bundled on the device.
+The visits screen and form save and load visits through Expo SQLite. The sync worker and local stub are still planned. Offline testing will require loading the app first, or an installed build with its JavaScript bundled on the device.
+
+## Local storage
+
+- `src/database/database.ts` opens the database and creates the version 1 schema.
+- `src/database/visits.ts` reads and inserts visits using parameterized SQL.
+- `src/contexts/visits-context.tsx` loads saved visits and updates the screen after a successful save.
+
+To check persistence on Android, log a visit, close and reopen the app, and confirm that the visit appears under today's visits. Saving currently leaves each visit pending until sync is implemented.
 
 ## Agreed design
 
@@ -32,12 +40,12 @@ The visits screen and visit form are implemented. Visits currently live in app m
 - Android first, with iOS testing planned later.
 - Two screens for today's visits and logging a visit.
 - Outcomes are Interested, Not interested and Follow-up. Shop name and outcome are required.
-- SQLite stores visits and a separate local stub's received records. Unique visit IDs prevent duplicate processing.
-- Sync runs on startup, after saving, when connectivity returns and when the user taps Sync now. Failed attempts retry with increasing delays while the app is open.
+- SQLite stores visits. The planned local stub will store received records separately and use visit IDs to prevent duplicate processing.
+- Planned sync triggers include startup, saving, connectivity returning and the Sync now button. Failed attempts will retry with increasing delays while the app is open.
 - Visit badges will show Pending, Syncing, Synced or Failed. A single sync worker will prevent overlapping attempts.
 - Use a clean white interface with readable text and outlined input fields.
 
-The local stub simulates receipt on the device. It does not send data to a real server.
+The planned local stub will simulate receipt on the device.
 
 ## Execution and review
 

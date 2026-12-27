@@ -1,3 +1,4 @@
+import { VisitsGate } from '@/components/visits-gate';
 import { Link } from 'expo-router';
 import { StyleSheet, Text, View, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -9,6 +10,14 @@ function localDayKey(date: Date) {
 }
 
 export default function VisitsScreen() {
+  return (
+    <VisitsGate>
+      <VisitsScreenContent />
+    </VisitsGate>
+  );
+}
+
+function VisitsScreenContent() {
   const { visits } = useVisits();
   const todayKey = localDayKey(new Date());
   const todayVisits = visits.filter((visit) => localDayKey(new Date(visit.createdAt)) === todayKey);

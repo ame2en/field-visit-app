@@ -1,5 +1,6 @@
+import { VisitsGate } from '@/components/visits-gate';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { OutlinedInput } from '@/components/outlined-input';
@@ -8,11 +9,22 @@ import { strings } from '@/i18n';
 import { visitOutcomes, VisitOutcome } from '@/types/visit';
 
 export default function LogVisitScreen() {
+  return (
+    <VisitsGate>
+      <LogVisitScreenContent />
+    </VisitsGate>
+  );
+}
+
+function LogVisitScreenContent() {
   const { addVisit } = useVisits();
   const [shopName, setShopName] = useState('');
   const [outcome, setOutcome] = useState<VisitOutcome | null>(null);
   const [note, setNote] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string>();
+  const savingRef = useRef(false);
 
   const nameError = submitted && !shopName.trim() ? strings.visitForm.shopNameError : undefined;
   const outcomeError = submitted && !outcome ? strings.visitForm.outcomeError : undefined;
@@ -25,15 +37,25 @@ export default function LogVisitScreen() {
     }
   }
 
-  function saveVisit() {
+  async function saveVisit() {
     setSubmitted(true);
-    if (!shopName.trim() || !outcome) return;
-    addVisit({ shopName: shopName.trim(), outcome, note: note.trim() });
-    setShopName('');
-    setOutcome(null);
-    setNote('');
-    setSubmitted(false);
-    goToVisits();
+    if (!shopName.trim() || !outcome || savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
+    setSaveError(undefined);
+    try {
+      await addVisit({ shopName: shopName.trim(), outcome, note: note.trim() });
+      setShopName('');
+      setOutcome(null);
+      setNote('');
+      setSubmitted(false);
+      goToVisits();
+    } catch {
+      setSaveError(strings.visitForm.saveError);
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
   }
 
   return (
@@ -43,6 +65,7 @@ export default function LogVisitScreen() {
           <Pressable
             style={styles.backButton}
             onPress={goToVisits}
+            disabled={saving}
             accessibilityRole="button"
             accessibilityLabel={strings.visitForm.backLabel}
           >
@@ -98,8 +121,15 @@ export default function LogVisitScreen() {
         </View>
 
         <View style={styles.footer}>
-          <Pressable style={styles.saveButton} onPress={saveVisit} accessibilityRole="button">
-            <Text style={styles.saveText}>{strings.visitForm.save}</Text>
+          {saveError ? <Text style={styles.error} accessibilityLiveRegion="polite">{saveError}</Text> : null}
+          <Pressable
+            style={[styles.saveButton, saving && styles.saveDisabled]}
+            onPress={saveVisit}
+            disabled={saving}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: saving, busy: saving }}
+          >
+            <Text style={styles.saveText}>{saving ? strings.visitForm.saving : strings.visitForm.save}</Text>
           </Pressable>
           <Text style={styles.localHint}>{strings.visitForm.localHint}</Text>
         </View>
@@ -131,6 +161,7 @@ const styles = StyleSheet.create({
   hint: { color: '#748093', fontSize: 13, marginTop: -14, marginLeft: 3 },
   footer: { marginTop: 'auto', paddingTop: 34, gap: 10 },
   saveButton: { minHeight: 52, alignItems: 'center', justifyContent: 'center', backgroundColor: '#2673C9', borderRadius: 9 },
+  saveDisabled: { opacity: 0.65 },
   saveText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
   localHint: { color: '#748093', textAlign: 'center', fontSize: 13 },
 });

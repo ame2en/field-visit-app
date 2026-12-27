@@ -20,12 +20,19 @@ export const en = {
     note: 'Note (optional)',
     noteHint: 'A detail to help you remember the conversation.',
     save: 'Save visit',
+    saving: 'Saving…',
+    saveError: 'Could not save this visit. Please try again.',
     localHint: 'Your visit is saved on this phone first.',
     outcomes: {
       Interested: 'Interested',
       'Not interested': 'Not interested',
       'Follow-up': 'Follow-up',
     },
+  },
+  database: {
+    loading: 'Loading visits…',
+    loadError: 'Could not open your saved visits. Please try again.',
+    retry: 'Try again',
   },
   syncStatus: {
     pending: 'Pending',
