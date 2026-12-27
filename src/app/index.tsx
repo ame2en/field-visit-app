@@ -1,7 +1,7 @@
 import { Link } from 'expo-router';
 import { StyleSheet, Text, View, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useVisits } from '@/visits/visits-context';
+import { useVisits } from '@/contexts/visits-context';
 
 function localDayKey(date: Date) {
   return String(date.getFullYear()) + '-' + date.getMonth() + '-' + date.getDate();

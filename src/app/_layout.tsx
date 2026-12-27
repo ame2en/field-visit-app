@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { VisitsProvider } from '@/visits/visits-context';
+import { VisitsProvider } from '@/contexts/visits-context';
 
 export default function RootLayout() {
   return (

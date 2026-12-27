@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { OutlinedInput } from '@/components/outlined-input';
-import { useVisits } from '@/visits/visits-context';
-import { VisitOutcome } from '@/visits/types';
+import { useVisits } from '@/contexts/visits-context';
+import { VisitOutcome } from '@/types/visit';
 
 const outcomes: VisitOutcome[] = ['Interested', 'Not interested', 'Follow-up'];
 

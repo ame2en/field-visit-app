@@ -1,5 +1,5 @@
 import { createContext, PropsWithChildren, useContext, useMemo, useState } from 'react';
-import { Visit, VisitOutcome } from './types';
+import { Visit, VisitOutcome } from '@/types/visit';
 
 type VisitsContextValue = {
   visits: Visit[];
