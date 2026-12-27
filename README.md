@@ -1,96 +1,76 @@
 # Field Visit Log
 
-A mobile app for field agents who record shop visits with unreliable connectivity.
+An offline-first mobile app for field agents to record shop visits. Visits are saved on the device immediately and sync automatically when connectivity returns.
 
-## Requirements
+## Features
 
-- Show today's visits, newest first, using the device's local date.
-- Log a shop name, an outcome and an optional note.
-- Save visits on the device across restarts.
-- Show each visit's sync status and retry failed syncs.
+- View today's visits, newest first.
+- Log a shop name, outcome and optional note.
+- Open a visit card to see its full details and sync status.
+- Keep visits in SQLite across app restarts.
+- Retry failed sync attempts with increasing delays while the app is active.
+- View connectivity and pending visits in the network sheet, or start a sync manually.
 
-## Run the scaffold
+Sync uses a local SQLite stub that records each visit ID once. It simulates server receipt on the device and does not send data to a remote service.
 
-Install Node.js and npm, then run these commands from the repository root.
+## Getting started
+
+### Prerequisites
+
+- Node.js 24.3 or later in the 24.x release line, with npm
+- An Android device with a compatible version of Expo Go, or an Android emulator
+
+### Run locally
+
+From the repository root, install dependencies and start Expo.
 
 ```sh
 npm ci
 npm start
 ```
 
-Open the project in Expo Go on an Android device by scanning the QR code. The phone and computer should be on the same network for this development workflow. You can also press `a` to open a configured Android emulator.
+Scan the QR code with Expo Go on Android. The device and development computer should be on the same network. For an Android emulator, start the emulator and press `a` in the Expo terminal.
+
+## Try offline sync
+
+1. Open the app and log a visit.
+2. Turn off the device's internet connection and log another visit.
+3. Confirm the new visit shows **Pending**.
+4. Restore connectivity and confirm it changes to **Synced**.
+5. Restart the app and confirm the visits are still present.
+
+Expo Go may need the development server to reload the app. Load the app before disconnecting, or use an installed build with a bundled JavaScript bundle for a fully offline cold start.
+
+## Checks
 
 ```sh
+npm test
 npm run typecheck
 ```
 
-The visits screen and form save and load visits through Expo SQLite. A local sync worker records receipt in a second SQLite table. Offline testing will require loading the app first, or an installed build with its JavaScript bundled on the device.
+The Jest tests cover form validation and saving, visit storage calls, sync status transitions, retries and reconnection. They mock native storage and network APIs. Use the Android checks above to verify the native integration.
 
-## Local storage
+## Project structure
 
-- `src/database/database.ts` opens the database and migrates older schemas to version 4. Existing visits are preserved.
-- `src/database/visits.ts` reads and inserts visits using parameterized SQL.
-- `src/contexts/visits-context.tsx` loads saved visits and updates the screen after a successful save.
-
-To check persistence on Android, log a visit, close and reopen the app, and confirm that the visit appears under today's visits.
-
-### Sync and offline recovery
-
-- `src/sync/local-visit-stub.ts` stores received visits by ID in `received_visits`. Repeated submissions of the same ID leave one receipt.
-- `src/sync/sync-visits.ts` updates each visit from Pending or Failed through Syncing to Synced. A failed attempt remains saved for retry.
-- `src/hooks/use-visit-sync.ts` starts sync when the app is active and connected, after saving, and when **Sync now** is pressed. Failed attempts retry after 2 seconds, then 4 seconds, up to 60 seconds.
-- Interrupted Syncing visits return to Pending when the database opens.
-
-To try offline recovery, load the app on Android, turn on airplane mode, and save a visit. It should remain Pending. Turn connectivity back on and confirm it becomes Synced. Expo Go may need the development server to load the app again after closing it.
-
-The receipt is stored on the device for this assignment. A Synced badge confirms the local stub accepted the visit.
-
-The Visits screen uses FlashList with fixed height cards. Tap a card to see the full visit details. The floating network button opens the network and sync sheet. The sheet also opens when connectivity is lost, sync fails, or a visit remains pending for several seconds.
-
-### Try the database retry screen
-
-Start the development server with the failure switch enabled.
-
-```sh
-EXPO_PUBLIC_SIMULATE_DATABASE_LOAD_ERROR=1 npm start -- --clear
+```text
+src/app/          Expo Router screens and layout
+src/components/   Reusable UI components
+src/contexts/     Visit state and actions
+src/database/     SQLite schema, migrations and queries
+src/hooks/        Connectivity and sync scheduling
+src/sync/         Sync worker and local receipt stub
+src/types/        Visit types
+src/i18n/         UI strings
+__tests__/        Automated tests
 ```
 
-Open the app in Expo Go. The first database opening attempt throws a simulated error in development. Tap **Try again** to load your saved visits. The failure occurs once per JavaScript session.
+## Contributing
 
-Stop the server and run `npm start` to disable the simulation. The switch only applies in development builds.
+1. Create a branch for your change.
+2. Keep changes focused and add or update tests for changed behavior.
+3. Run `npm test` and `npm run typecheck`.
+4. Open a pull request describing the change and how you verified it.
 
-## Agreed design
+## Future work
 
-- Expo, React Native and TypeScript, with Expo Router for navigation.
-- Android first, with iOS testing planned later.
-- Two screens for today's visits and logging a visit.
-- Outcomes are Interested, Not interested and Follow-up. Shop name and outcome are required.
-- SQLite stores visits and the local stub's received records separately. Visit IDs prevent duplicate receipts.
-- Sync runs on startup, after saving, when connectivity returns and when the user taps Sync now. Failed attempts retry with increasing delays while the app is active.
-- Visit badges show Pending, Syncing, Synced or Failed. A single sync worker prevents overlapping attempts.
-- Use a clean white interface with readable text and outlined input fields.
-
-The local stub simulates receipt on the device.
-
-## Execution and review
-
-1. Scaffold Expo and verify the development workflow.
-2. Build the two screens and form validation.
-3. Add SQLite persistence and verify restart behavior.
-4. Add the local sync stub and retry worker.
-5. Test failure recovery and duplicate prevention. Verify offline behavior on Android.
-6. Review the code, document limitations and prepare the public repository.
-
-Review each step before continuing. Commit and push only when instructed.
-
-## Learning goals
-
-Practice React state and effects, TypeScript, native layouts, SQL, asynchronous operations, retry logic, tests and Git review. Review Codex changes and verify behavior at each step.
-
-## Next improvement
-
-A real backend with authenticated, idempotent visit submission would replace the local stub. Its security and data retention requirements would need to be defined first.
-
-## Optional features
-
-Shop photos and a screen recording can be considered after the core is verified.
+Replace the local stub with an authenticated API that accepts visit IDs idempotently. Define data retention and security requirements before deploying it for real field use.

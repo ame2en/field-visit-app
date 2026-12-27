@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { FlashList } from '@shopify/flash-list';
 import { Link, useIsFocused } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NetworkStatusSheet } from '@/components/network-status-sheet';
 import { VisitCard } from '@/components/visit-card';
@@ -29,7 +29,28 @@ function VisitsScreenContent() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [sheetVisible, setSheetVisible] = useState(false);
   const attentionShown = useRef(false);
-  const todayKey = localDayKey(new Date());
+  const [todayKey, setTodayKey] = useState(() => localDayKey(new Date()));
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+
+    function refreshDay() {
+      clearTimeout(timer);
+      const now = new Date();
+      setTodayKey(localDayKey(now));
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      timer = setTimeout(refreshDay, midnight.getTime() - now.getTime());
+    }
+
+    refreshDay();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refreshDay();
+    });
+    return () => {
+      clearTimeout(timer);
+      subscription.remove();
+    };
+  }, []);
   const todayVisits = useMemo(
     () => visits.filter((visit) => localDayKey(new Date(visit.createdAt)) === todayKey),
     [visits, todayKey],
