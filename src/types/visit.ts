@@ -1,4 +1,6 @@
-export type VisitOutcome = 'Interested' | 'Not interested' | 'Follow-up';
+export const visitOutcomes = ['Interested', 'Not interested', 'Follow-up'] as const;
+
+export type VisitOutcome = (typeof visitOutcomes)[number];
 
 export type Visit = {
   id: string;

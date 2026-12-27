@@ -2,6 +2,7 @@ import { Link } from 'expo-router';
 import { StyleSheet, Text, View, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useVisits } from '@/contexts/visits-context';
+import { strings } from '@/i18n';
 
 function localDayKey(date: Date) {
   return String(date.getFullYear()) + '-' + date.getMonth() + '-' + date.getDate();
@@ -17,14 +18,14 @@ export default function VisitsScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <View>
-            <Text style={styles.eyebrow}>FIELD VISIT LOG</Text>
-            <Text style={styles.title}>Today’s visits</Text>
-            <Text style={styles.subtitle}>{todayVisits.length} {todayVisits.length === 1 ? 'shop visited' : 'shops visited'}</Text>
+            <Text style={styles.eyebrow}>{strings.visits.appName}</Text>
+            <Text style={styles.title}>{strings.visits.title}</Text>
+            <Text style={styles.subtitle}>{strings.visits.count(todayVisits.length)}</Text>
           </View>
           <Link href="/log-visit" asChild>
             <Pressable style={styles.addButton} accessibilityRole="button">
               <Text style={styles.plus}>+</Text>
-              <Text style={styles.addText}>Log visit</Text>
+              <Text style={styles.addText}>{strings.visits.logVisit}</Text>
             </Pressable>
           </Link>
         </View>
@@ -32,11 +33,11 @@ export default function VisitsScreen() {
         {todayVisits.length === 0 ? (
           <View style={styles.emptyState}>
             <View style={styles.emptyMark}><Text style={styles.emptyPlus}>+</Text></View>
-            <Text style={styles.emptyTitle}>Your day starts here</Text>
-            <Text style={styles.emptyBody}>Record a shop visit and it’ll appear here.</Text>
+            <Text style={styles.emptyTitle}>{strings.visits.emptyTitle}</Text>
+            <Text style={styles.emptyBody}>{strings.visits.emptyBody}</Text>
             <Link href="/log-visit" asChild>
               <Pressable style={styles.emptyButton} accessibilityRole="button">
-                <Text style={styles.emptyButtonText}>Log your first visit</Text>
+                <Text style={styles.emptyButtonText}>{strings.visits.logFirstVisit}</Text>
               </Pressable>
             </Link>
           </View>
@@ -46,7 +47,7 @@ export default function VisitsScreen() {
               <View key={visit.id} style={styles.visit}>
                 <View style={styles.visitTop}>
                   <Text style={styles.shopName}>{visit.shopName}</Text>
-                  <Text style={styles.pending}>Pending</Text>
+                  <Text style={styles.pending}>{strings.syncStatus.pending}</Text>
                 </View>
                 <Text style={styles.outcome}>{visit.outcome} · {new Date(visit.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</Text>
                 {visit.note ? <Text style={styles.note} numberOfLines={2}>{visit.note}</Text> : null}

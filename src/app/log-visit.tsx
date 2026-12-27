@@ -4,9 +4,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { OutlinedInput } from '@/components/outlined-input';
 import { useVisits } from '@/contexts/visits-context';
-import { VisitOutcome } from '@/types/visit';
-
-const outcomes: VisitOutcome[] = ['Interested', 'Not interested', 'Follow-up'];
+import { strings } from '@/i18n';
+import { visitOutcomes, VisitOutcome } from '@/types/visit';
 
 export default function LogVisitScreen() {
   const { addVisit } = useVisits();
@@ -15,8 +14,8 @@ export default function LogVisitScreen() {
   const [note, setNote] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  const nameError = submitted && !shopName.trim() ? 'Enter a shop name.' : undefined;
-  const outcomeError = submitted && !outcome ? 'Choose an outcome.' : undefined;
+  const nameError = submitted && !shopName.trim() ? strings.visitForm.shopNameError : undefined;
+  const outcomeError = submitted && !outcome ? strings.visitForm.outcomeError : undefined;
 
   function goToVisits() {
     if (router.canGoBack()) {
@@ -45,21 +44,21 @@ export default function LogVisitScreen() {
             style={styles.backButton}
             onPress={goToVisits}
             accessibilityRole="button"
-            accessibilityLabel="Back to today's visits"
+            accessibilityLabel={strings.visitForm.backLabel}
           >
             <Text style={styles.backIcon}>‹</Text>
           </Pressable>
-          <Text style={styles.topbarTitle}>New visit</Text>
+          <Text style={styles.topbarTitle}>{strings.visitForm.header}</Text>
           <View style={styles.spacer} />
         </View>
         <View style={styles.intro}>
-          <Text style={styles.title}>Log a visit</Text>
-          <Text style={styles.subtitle}>Add a few details while they’re fresh.</Text>
+          <Text style={styles.title}>{strings.visitForm.title}</Text>
+          <Text style={styles.subtitle}>{strings.visitForm.subtitle}</Text>
         </View>
 
         <View style={styles.form}>
           <OutlinedInput
-            label="Shop name"
+            label={strings.visitForm.shopName}
             value={shopName}
             onChangeText={setShopName}
             error={nameError}
@@ -68,9 +67,9 @@ export default function LogVisitScreen() {
           />
 
           <View style={styles.outcomeSection}>
-            <Text style={styles.sectionLabel}>Outcome</Text>
+            <Text style={styles.sectionLabel}>{strings.visitForm.outcome}</Text>
             <View style={styles.outcomeOptions}>
-              {outcomes.map((item) => {
+              {visitOutcomes.map((item) => {
                 const selected = outcome === item;
                 return (
                   <Pressable
@@ -80,7 +79,7 @@ export default function LogVisitScreen() {
                     accessibilityState={{ checked: selected }}
                     style={[styles.outcomeOption, selected && styles.outcomeSelected]}
                   >
-                    <Text style={[styles.outcomeText, selected && styles.outcomeTextSelected]}>{item}</Text>
+                    <Text style={[styles.outcomeText, selected && styles.outcomeTextSelected]}>{strings.visitForm.outcomes[item]}</Text>
                   </Pressable>
                 );
               })}
@@ -89,20 +88,20 @@ export default function LogVisitScreen() {
           </View>
 
           <OutlinedInput
-            label="Note (optional)"
+            label={strings.visitForm.note}
             value={note}
             onChangeText={setNote}
             multiline
             maxLength={500}
           />
-          <Text style={styles.hint}>A detail to help you remember the conversation.</Text>
+          <Text style={styles.hint}>{strings.visitForm.noteHint}</Text>
         </View>
 
         <View style={styles.footer}>
           <Pressable style={styles.saveButton} onPress={saveVisit} accessibilityRole="button">
-            <Text style={styles.saveText}>Save visit</Text>
+            <Text style={styles.saveText}>{strings.visitForm.save}</Text>
           </Pressable>
-          <Text style={styles.localHint}>Your visit is saved on this phone first.</Text>
+          <Text style={styles.localHint}>{strings.visitForm.localHint}</Text>
         </View>
       </ScrollView>
     </SafeAreaView>

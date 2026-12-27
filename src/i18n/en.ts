@@ -1,0 +1,36 @@
+export const en = {
+  visits: {
+    appName: 'FIELD VISIT LOG',
+    title: 'Today’s visits',
+    count: (count: number) => count + (count === 1 ? ' shop visited' : ' shops visited'),
+    logVisit: 'Log visit',
+    emptyTitle: 'Your day starts here',
+    emptyBody: 'Record a shop visit and it’ll appear here.',
+    logFirstVisit: 'Log your first visit',
+  },
+  visitForm: {
+    backLabel: "Back to today's visits",
+    header: 'New visit',
+    title: 'Log a visit',
+    subtitle: 'Add a few details while they’re fresh.',
+    shopName: 'Shop name',
+    shopNameError: 'Enter a shop name.',
+    outcome: 'Outcome',
+    outcomeError: 'Choose an outcome.',
+    note: 'Note (optional)',
+    noteHint: 'A detail to help you remember the conversation.',
+    save: 'Save visit',
+    localHint: 'Your visit is saved on this phone first.',
+    outcomes: {
+      Interested: 'Interested',
+      'Not interested': 'Not interested',
+      'Follow-up': 'Follow-up',
+    },
+  },
+  syncStatus: {
+    pending: 'Pending',
+    syncing: 'Syncing',
+    synced: 'Synced',
+    failed: 'Failed',
+  },
+} as const;
