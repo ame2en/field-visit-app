@@ -1,6 +1,7 @@
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { strings } from '@/i18n';
 import { Visit } from '@/types/visit';
+import React from 'react';
 
 type Props = {
   visit: Visit | undefined;

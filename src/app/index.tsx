@@ -10,6 +10,7 @@ import { VisitDetailsModal } from '@/components/visit-details-modal';
 import { VisitsGate } from '@/components/visits-gate';
 import { useVisits } from '@/contexts/visits-context';
 import { strings } from '@/i18n';
+import React from 'react';
 
 function localDayKey(date: Date) {
   return String(date.getFullYear()) + '-' + date.getMonth() + '-' + date.getDate();
@@ -22,6 +23,8 @@ export default function VisitsScreen() {
     </VisitsGate>
   );
 }
+
+
 
 function VisitsScreenContent() {
   const { visits, online, networkKnown, syncing, syncError, syncNow } = useVisits();
@@ -125,6 +128,10 @@ function VisitsScreenContent() {
                 <Text style={styles.emptyButtonText}>{strings.visits.logFirstVisit}</Text>
               </Pressable>
             </Link>
+
+            <View style={styles.emptyText}>
+              <Text>ameen</Text>
+            </View>
           </View>
         }
         renderItem={({ item }) => (
@@ -178,4 +185,5 @@ const styles = StyleSheet.create({
   emptyButton: { marginTop: 23, borderWidth: 1, borderColor: '#2673C9', borderRadius: 9, paddingHorizontal: 18, minHeight: 46, justifyContent: 'center' },
   emptyButtonText: { color: '#2673C9', fontSize: 15, fontWeight: '600' },
   networkButton: { position: 'absolute', right: 20, bottom: 20, width: 56, height: 56, borderRadius: 28, backgroundColor: '#2673C9', alignItems: 'center', justifyContent: 'center', elevation: 4 },
+  emptyText: {marginTop: 30,}
 });

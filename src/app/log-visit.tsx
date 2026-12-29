@@ -7,6 +7,7 @@ import { OutlinedInput } from '@/components/outlined-input';
 import { useVisits } from '@/contexts/visits-context';
 import { strings } from '@/i18n';
 import { visitOutcomes, VisitOutcome } from '@/types/visit';
+import React from 'react';
 
 export default function LogVisitScreen() {
   return (

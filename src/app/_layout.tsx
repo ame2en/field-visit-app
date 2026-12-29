@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { VisitsProvider } from '@/contexts/visits-context';
+import React from 'react';
 
 export const unstable_settings = { anchor: 'index' };
 

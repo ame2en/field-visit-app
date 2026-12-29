@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useVisits } from '@/contexts/visits-context';
 import { strings } from '@/i18n';
+import React from 'react';
 
 export function VisitsGate({ children }: PropsWithChildren) {
   const { loadState, retryLoading } = useVisits();
