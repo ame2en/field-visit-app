@@ -9,56 +9,60 @@ const MAX_RETRY_DELAY = 60_000;
 export function useVisitSync(enabled: boolean, onStatusChange: StatusChange) {
   const [online, setOnline] = useState(false);
   const [networkKnown, setNetworkKnown] = useState(false);
-  const [foreground, setForeground] = useState(AppState.currentState !== 'background' && AppState.currentState !== 'inactive');
+  const [isForeground, setIsForeground] = useState(
+    AppState.currentState !== 'background' && AppState.currentState !== 'inactive',
+  );
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState(false);
-  const available = useRef(false);
-  const mounted = useRef(true);
-  const running = useRef(false);
-  const requested = useRef(false);
-  const retryDelay = useRef(FIRST_RETRY_DELAY);
-  const retryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const canSyncRef = useRef(false);
+  const isMountedRef = useRef(true);
+  const isSyncRunningRef = useRef(false);
+  const syncRequestedRef = useRef(false);
+  const retryDelayRef = useRef(FIRST_RETRY_DELAY);
+  const retryTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const runSync = useCallback(async function runSync() {
-    if (!available.current) return;
-    if (running.current) {
-      requested.current = true;
+    if (!canSyncRef.current) return;
+    // Run again afterward if another sync was requested while one is running.
+    if (isSyncRunningRef.current) {
+      syncRequestedRef.current = true;
       return;
     }
 
-    if (retryTimer.current !== undefined) clearTimeout(retryTimer.current);
-    retryTimer.current = undefined;
-    running.current = true;
-    requested.current = false;
-    if (mounted.current) setSyncing(true);
+    if (retryTimerRef.current !== undefined) clearTimeout(retryTimerRef.current);
+    retryTimerRef.current = undefined;
+    isSyncRunningRef.current = true;
+    syncRequestedRef.current = false;
+    if (isMountedRef.current) setSyncing(true);
 
-    let failed = false;
+    let hadFailures = false;
     try {
-      failed = await syncPendingVisits(() => available.current, onStatusChange);
+      hadFailures = await syncPendingVisits(() => canSyncRef.current, onStatusChange);
     } catch {
-      failed = true;
+      hadFailures = true;
     } finally {
-      running.current = false;
-      if (mounted.current) {
+      isSyncRunningRef.current = false;
+      if (isMountedRef.current) {
         setSyncing(false);
-        setSyncError(failed);
+        setSyncError(hadFailures);
       }
     }
 
-    if (!available.current) return;
-    if (requested.current) {
+    if (!canSyncRef.current) return;
+    if (syncRequestedRef.current) {
       void runSync();
-    } else if (failed) {
-      const delay = retryDelay.current;
-      retryDelay.current = Math.min(delay * 2, MAX_RETRY_DELAY);
-      retryTimer.current = setTimeout(() => void runSync(), delay);
+    } else if (hadFailures) {
+      // Increase the delay after each failure, up to the maximum.
+      const delay = retryDelayRef.current;
+      retryDelayRef.current = Math.min(delay * 2, MAX_RETRY_DELAY);
+      retryTimerRef.current = setTimeout(() => void runSync(), delay);
     } else {
-      retryDelay.current = FIRST_RETRY_DELAY;
+      retryDelayRef.current = FIRST_RETRY_DELAY;
     }
   }, [onStatusChange]);
 
   useEffect(() => {
-    mounted.current = true;
+    isMountedRef.current = true;
     let active = true;
     let networkEventReceived = false;
     const updateNetwork = (state: Network.NetworkState) => {
@@ -71,6 +75,7 @@ export function useVisitSync(enabled: boolean, onStatusChange: StatusChange) {
       networkEventReceived = true;
       updateNetwork(state);
     });
+    // A newer network event takes precedence over the initial snapshot.
     void Network.getNetworkStateAsync().then((state) => {
       if (!networkEventReceived) updateNetwork(state);
     }).catch(() => {
@@ -80,27 +85,28 @@ export function useVisitSync(enabled: boolean, onStatusChange: StatusChange) {
       }
     });
     const appSubscription = AppState.addEventListener('change', (state) => {
-      if (active) setForeground(state === 'active');
+      if (active) setIsForeground(state === 'active');
     });
 
     return () => {
       active = false;
-      mounted.current = false;
+      isMountedRef.current = false;
       networkSubscription.remove();
       appSubscription.remove();
     };
   }, []);
 
+  // Sync only after loading, while online and in the foreground.
   useEffect(() => {
-    available.current = enabled && online && foreground;
-    if (available.current) void runSync();
+    canSyncRef.current = enabled && online && isForeground;
+    if (canSyncRef.current) void runSync();
 
     return () => {
-      available.current = false;
-      if (retryTimer.current !== undefined) clearTimeout(retryTimer.current);
-      retryTimer.current = undefined;
+      canSyncRef.current = false;
+      if (retryTimerRef.current !== undefined) clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = undefined;
     };
-  }, [enabled, online, foreground, runSync]);
+  }, [enabled, online, isForeground, runSync]);
 
   const syncNow = useCallback(() => { void runSync(); }, [runSync]);
   return { online, networkKnown, syncing, syncError, syncNow };
